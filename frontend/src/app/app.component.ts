@@ -12,7 +12,7 @@ import { AuthService } from './services/auth.service';
 })
 export class AppComponent {
   title = 'business-case-project';
-  constructor(private auth: AuthService) {
-    this.auth.checkAuth(); // ← Initialisation à l'ouverture de l'app
+  constructor(private readonly auth: AuthService) {
+    this.auth.checkAuth().subscribe();
   }
 }

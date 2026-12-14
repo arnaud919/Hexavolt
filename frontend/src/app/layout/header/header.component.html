@@ -115,21 +115,44 @@ l-14 -59 47 44 c189 180 345 322 340 309 -17 -43 -192 -465 -277 -670 -55
       </div>
     </div>
 
+
     <!-- BOUTONS À DROITE (visible en desktop) -->
     <div class="hidden md:block">
       <div class="flex md:gap-9 items-center">
-        <ng-container *ngIf="isLoggedIn(); else guest">
-          <a class="border-blue-primary" routerLink="/profil">Profil</a>
-          <button class="border-blue-primary" (click)="logout()">Déconnexion</button>
-        </ng-container>
 
-        <ng-template #guest>
-          <a class="border-blue-primary" routerLink="/inscription">Inscription</a>
-          <a class="border-blue-primary" routerLink="/connexion">Connexion</a>
-        </ng-template>
+        @if (isLoggedIn() !== null) {
+
+        @if (isLoggedIn()) {
+        <div class="indicator">
+          @if (unreadCount$ | async; as unreadCount) {
+          <a routerLink="/profil/notifications" aria-label="Voir mes notifications"
+            class="indicator-item badge bg-(--primary) text-white border-none rounded-full w-7 h-7 text-sm cursor-pointer">
+            {{ unreadCount }}
+          </a>
+          }
+
+          <a class="border-blue-primary" routerLink="/profil">Profil</a>
+        </div>
+
+        <button type="button" class="border-blue-primary cursor-pointer" (click)="logout()">
+          Déconnexion
+        </button>
+
+        } @else {
+        <a class="border-blue-primary" routerLink="/inscription">
+          Inscription
+        </a>
+
+        <a class="border-blue-primary" routerLink="/connexion">
+          Connexion
+        </a>
+        }
+
+        }
 
       </div>
     </div>
+
 
 
     <!-- MENU BURGER MOBILE CENTRÉ -->
@@ -173,7 +196,7 @@ l-14 -59 47 44 c189 180 345 322 340 309 -17 -43 -192 -465 -277 -670 -55
 
     <!-- ICÔNE UTILISATEUR POUR MOBILE -->
     <div class="block md:hidden p-2">
-      <a [routerLink]="isLoggedIn() ? '/profile' : '/connexion'">
+      <a [routerLink]="isLoggedIn() ? '/profil' : '/connexion'">
         <img src="assets/icons/user_icon.webp" class="h-12 sm:h-14 lg:h-20 xl:h-24" alt="icone utilisateur mobile">
       </a>
     </div>

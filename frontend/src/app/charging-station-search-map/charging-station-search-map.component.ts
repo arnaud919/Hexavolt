@@ -111,9 +111,6 @@ export class ChargingStationSearchMapComponent implements AfterViewInit, OnChang
         Number.isFinite(station.longitude)
       );
 
-    console.log('Stations reçues par la carte :', this.stations);
-    console.log('Stations avec coordonnées valides :', validStations);
-
     validStations.forEach(station => {
       const marker = L.marker([station.latitude, station.longitude], {
         icon: hexavoltIcon
@@ -142,8 +139,6 @@ export class ChargingStationSearchMapComponent implements AfterViewInit, OnChang
         maxZoom: 14
       });
     }
-
-    console.table(this.stations);
   }
 
   private toCoordinate(value: unknown): number {

@@ -23,4 +23,6 @@ public interface ReservationService {
 
     void markReservationAsAbsent(Long reservationId, User connectedUser);
 
+    void cancelReservation(Long reservationId, User connectedUser);
+
 }

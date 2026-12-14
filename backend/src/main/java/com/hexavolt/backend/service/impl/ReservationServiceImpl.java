@@ -27,6 +27,7 @@ import com.hexavolt.backend.repository.ReservationRepository;
 import com.hexavolt.backend.repository.StatusReservationRepository;
 import com.hexavolt.backend.repository.UserRepository;
 import com.hexavolt.backend.service.ChargingStationAvailabilityService;
+import com.hexavolt.backend.service.NotificationService;
 import com.hexavolt.backend.service.ReservationPricingService;
 import com.hexavolt.backend.service.ReservationService;
 
@@ -41,6 +42,7 @@ public class ReservationServiceImpl implements ReservationService {
         private static final String STATUS_REFUSED = "REFUSEE";
         private static final String STATUS_FINISHED = "TERMINEE";
         private static final String STATUS_ABSENCE = "ABSENCE";
+        private static final String STATUS_CANCELLED = "ANNULEE";
 
         private final ReservationRepository reservationRepository;
         private final ChargingStationRepository chargingStationRepository;
@@ -50,6 +52,7 @@ public class ReservationServiceImpl implements ReservationService {
         private final ReservationMapper reservationMapper;
         private final ReservationPricingService pricingService;
         private final ChargingStationAvailabilityService availabilityService;
+        private final NotificationService notificationService;
 
         public ReservationServiceImpl(
                         ReservationRepository reservationRepository,
@@ -59,7 +62,8 @@ public class ReservationServiceImpl implements ReservationService {
                         UserRepository userRepository,
                         ReservationMapper reservationMapper,
                         ReservationPricingService pricingService,
-                        ChargingStationAvailabilityService availabilityService) {
+                        ChargingStationAvailabilityService availabilityService,
+                        NotificationService notificationService) {
                 this.reservationRepository = reservationRepository;
                 this.chargingStationRepository = chargingStationRepository;
                 this.chargingStationReservationRepository = chargingStationReservationRepository;
@@ -68,6 +72,7 @@ public class ReservationServiceImpl implements ReservationService {
                 this.reservationMapper = reservationMapper;
                 this.pricingService = pricingService;
                 this.availabilityService = availabilityService;
+                this.notificationService = notificationService;
         }
 
         @Override
@@ -88,9 +93,9 @@ public class ReservationServiceImpl implements ReservationService {
 
                 if (!availabilityService.isAvailable(station, start, end)) {
                         throw new BusinessException(
-                                        "Le créneau demandé ne correspond pas aux disponibilités de la borne.");
+                                        "Le créneau demandé ne correspond pas aux disponibilités de la borne");
                 }
-                
+
                 ensureNoBlockingConflict(station, start, end);
 
                 StatusReservation pendingStatus = findStatusByName(STATUS_PENDING);
@@ -111,6 +116,18 @@ public class ReservationServiceImpl implements ReservationService {
                 link.setReservation(reservation);
 
                 chargingStationReservationRepository.save(link);
+
+                User owner = station.getLocation().getUser();
+
+                notificationService.createNotification(
+                                owner,
+                                "Demande de réservation",
+                                "Vous avez reçu une nouvelle demande de réservation pour la borne "
+                                                + (station.getName() != null
+                                                                ? station.getName()
+                                                                : "n°" + station.getId())
+                                                + ".");
+
         }
 
         @Override
@@ -144,6 +161,16 @@ public class ReservationServiceImpl implements ReservationService {
                 StatusReservation confirmed = findStatusByName(STATUS_CONFIRMED);
 
                 reservation.setStatus(confirmed);
+
+                notificationService.createNotification(
+                                reservation.getUser(),
+                                "Confirmation de réservation",
+                                "Votre réservation pour la borne "
+                                                + (station.getName() != null
+                                                                ? station.getName()
+                                                                : "n°" + station.getId())
+                                                + " a été confirmée.");
+
         }
 
         @Override
@@ -159,6 +186,16 @@ public class ReservationServiceImpl implements ReservationService {
                 StatusReservation refused = findStatusByName(STATUS_REFUSED);
 
                 reservation.setStatus(refused);
+
+                notificationService.createNotification(
+                                reservation.getUser(),
+                                "Refus de réservation",
+                                "Votre demande de réservation pour la borne "
+                                                + (station.getName() != null
+                                                                ? station.getName()
+                                                                : "n°" + station.getId())
+                                                + " a été refusée.");
+
         }
 
         @Override
@@ -330,4 +367,54 @@ public class ReservationServiceImpl implements ReservationService {
                         throw new BusinessException("La réservation n'est pas encore terminée.");
                 }
         }
+
+        @Override
+        public void cancelReservation(Long reservationId, User connectedUser) {
+
+                ChargingStationReservation csr = findChargingStationReservation(reservationId);
+
+                ChargingStation station = csr.getChargingStation();
+                Reservation reservation = csr.getReservation();
+
+                User tenant = reservation.getUser();
+                User owner = station.getLocation().getUser();
+
+                boolean isTenant = tenant.getId().equals(connectedUser.getId());
+                boolean isOwner = owner.getId().equals(connectedUser.getId());
+
+                if (!isTenant && !isOwner) {
+                        throw new ForbiddenActionException("Action non autorisée.");
+                }
+
+                String status = reservation.getStatus().getName();
+
+                boolean cancellable = STATUS_CONFIRMED.equals(status)
+                                || (isTenant && STATUS_PENDING.equals(status));
+
+                if (!cancellable) {
+                        throw new BusinessException(
+                                        "Cette réservation ne peut pas être annulée.");
+                }
+
+                if (!reservation.getStartDateTime().isAfter(LocalDateTime.now())) {
+                        throw new BusinessException(
+                                        "Une réservation commencée ne peut pas être annulée.");
+                }
+
+                reservation.setStatus(findStatusByName(STATUS_CANCELLED));
+
+                User recipient = isTenant ? owner : tenant;
+
+                String message = isTenant
+                                ? "Un locataire a annulé sa réservation pour la borne "
+                                                + station.getName() + "."
+                                : "Le propriétaire a annulé votre réservation pour la borne "
+                                                + station.getName() + ".";
+
+                notificationService.createNotification(
+                                recipient,
+                                "Annulation réservation",
+                                message);
+        }
+
 }

@@ -1,0 +1,60 @@
+/* Centrer le titre de la semaine */
+:host ::ng-deep .fc .fc-header-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+/* Couleurs générales de FullCalendar */
+:host ::ng-deep .fc {
+  color: var(--primary);
+  --fc-border-color: var(--primary);
+  --fc-today-bg-color: transparent;
+}
+
+/* Boutons de navigation */
+:host ::ng-deep .fc .fc-button-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+:host ::ng-deep .fc .fc-button-primary:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Fond des périodes indisponibles */
+:host ::ng-deep .fc .fc-timegrid-col {
+  background-color: #e5e7eb;
+}
+
+/* Fond des périodes disponibles */
+:host ::ng-deep .fc .fc-bg-event {
+  background-color: white;
+  opacity: 1;
+}
+
+/* Afficher les lignes au-dessus des créneaux disponibles */
+:host ::ng-deep .fc .fc-timegrid-slots {
+  position: relative;
+  z-index: 4;
+}
+
+/* Sélection pendant le glissement */
+:host ::ng-deep .fc .fc-highlight {
+  background-color: var(--primary);
+}
+
+/* Créneau sélectionné */
+:host ::ng-deep .fc .fc-timegrid-event {
+  background-color: var(--primary);
+  border: none;
+  box-shadow: none !important;
+  color: white;
+}
+
+/* Supprimer l'ombre des événements intégrés */
+:host ::ng-deep .fc .fc-timegrid-event-harness-inset .fc-timegrid-event {
+  box-shadow: none;
+}

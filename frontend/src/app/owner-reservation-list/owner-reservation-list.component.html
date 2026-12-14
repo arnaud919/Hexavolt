@@ -1,0 +1,90 @@
+<div [class]="preview ? '' : 'max-w-6xl mx-auto px-4 py-8'">
+
+  @if (preview) {
+  <h2 class="font-bold mb-4">Demandes de réservation</h2>
+  <hr class="my-3">
+  } @else {
+  <h1 class="text-center mb-8">Demandes de réservation</h1>
+  }
+
+  @if (errorMessage) {
+  <p class="text-center text-red-600 mb-6">
+    {{ errorMessage }}
+  </p>
+  }
+
+  @if (successMessage) {
+  <p class="text-center text-green-700 mb-6">
+    {{ successMessage }}
+  </p>
+  }
+
+  @if (isLoading) {
+  <p class="text-center">Chargement des demandes...</p>
+  } @else if (reservations.length === 0) {
+  <p class="text-center">
+    Vous n'avez aucune demande de réservation en attente
+  </p>
+  } @else {
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+    @for (reservation of displayedReservations; track reservation.reservationId) {
+
+    <section class="cards p-6 rounded-sm">
+
+      <h3 class="font-bold mb-4">
+        {{ reservation.chargingStationName }}
+      </h3>
+
+      <div class="space-y-3">
+        <p>
+          <strong>Locataire :</strong>
+          {{ reservation.reservingUserEmail }}
+        </p>
+
+        <p>
+          <strong>Date :</strong>
+          {{ reservation.startDateTime | date:'fullDate' }}
+        </p>
+
+        <p>
+          <strong>Horaires :</strong>
+          {{ reservation.startDateTime | date:'HH:mm' }}
+          –
+          {{ reservation.endDateTime | date:'HH:mm' }}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-4 mt-6">
+
+        <button type="button"
+          class="border border-(--primary) rounded-sm px-4 py-2 hover:bg-yellow/50 disabled:opacity-50 cursor-pointer"
+          [disabled]="processingReservationId !== null" (click)="confirmReservation(reservation.reservationId)">
+          Accepter
+        </button>
+
+        <button type="button" class="border border-(--primary) px-6 py-3 rounded-sm disabled:opacity-50 cursor-pointer"
+          [disabled]="processingReservationId !== null" (click)="rejectReservation(reservation.reservationId)">
+          Refuser
+        </button>
+
+      </div>
+
+    </section>
+
+    }
+
+  </div>
+
+  }
+
+  @if (preview) {
+  <div class="flex justify-center mt-8">
+    <a routerLink="/profil/demandes-reservation" class="bg-yellow hover:bg-yellow/50 px-6 py-3 rounded-sm">
+      Voir toutes les demandes
+    </a>
+  </div>
+  }
+
+</div>

@@ -1,0 +1,101 @@
+
+<section class="lg:mx-25 mx-5 py-10">
+
+  <a routerLink="/profil" class="underline text-sm">
+    Retour au profil
+  </a>
+
+  <div class="flex flex-wrap items-center justify-between gap-4 mt-6 mb-4">
+    <h1 class="font-bold">Mes notifications</h1>
+
+    <button
+      type="button"
+      class="border border-(--primary) rounded-sm px-4 py-2
+             hover:bg-(--primary) hover:text-white
+             disabled:opacity-50 disabled:cursor-not-allowed"
+      [disabled]="!hasUnreadNotifications || isMarkingAll || processingNotificationId !== null"
+      (click)="markAllAsRead()">
+      {{ isMarkingAll ? 'Traitement...' : 'Tout marquer comme lu' }}
+    </button>
+  </div>
+
+  <hr class="my-4">
+
+  @if (errorMessage) {
+    <p class="text-red-700 text-center mb-4" role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  @if (successMessage) {
+    <p class="text-center mb-4" role="status">
+      {{ successMessage }}
+    </p>
+  }
+
+  @if (isLoading) {
+    <p class="text-center py-10">
+      Chargement des notifications...
+    </p>
+  } @else if (notifications.length === 0) {
+    <p class="text-center py-10">
+      Vous n'avez aucune notification pour le moment.
+    </p>
+  } @else {
+    <div class="flex flex-col gap-4">
+
+      @for (notification of notifications; track notification.id) {
+        <div
+          class="p-5 rounded-sm border border-(--primary)"
+          [class.cards]="!notification.seen">
+
+          <div class="flex flex-wrap justify-between items-start gap-4">
+
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-3 mb-2">
+                <p class="font-bold">
+                  {{ notification.type }}
+                </p>
+
+                @if (!notification.seen) {
+                  <span class="badge bg-(--primary) text-white border-none">
+                    Non lue
+                  </span>
+                } @else {
+                  <span class="badge badge-ghost">
+                    Lue
+                  </span>
+                }
+              </div>
+
+              <p class="mb-3">
+                {{ notification.message }}
+              </p>
+
+              <p class="text-sm text-gray-600">
+                {{ notification.timestamp | date:'dd/MM/yyyy à HH:mm' }}
+              </p>
+            </div>
+
+            @if (!notification.seen) {
+              <button
+                type="button"
+                class="border border-(--primary) rounded-sm px-4 py-2
+                       hover:bg-(--primary) hover:text-white
+                       disabled:opacity-50 disabled:cursor-not-allowed"
+                [disabled]="processingNotificationId !== null || isMarkingAll"
+                (click)="markAsRead(notification)">
+                {{ processingNotificationId === notification.id
+                    ? 'Traitement...'
+                    : 'Marquer comme lue' }}
+              </button>
+            }
+
+          </div>
+        </div>
+      }
+
+    </div>
+  }
+
+</section>

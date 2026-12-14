@@ -1,0 +1,42 @@
+<div class="space-y-4">
+
+  <div class="flex flex-wrap gap-4 text-sm">
+
+    <div class="flex flex-wrap gap-4 text-sm">
+
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 bg-white border border-(--primary)"></span>
+        Disponible
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 bg-gray-200 border border-(--primary)"></span>
+        Indisponible
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="w-4 h-4 bg-(--primary) border border-(--primary)"></span>
+        Sélectionné
+      </div>
+
+    </div>
+
+  </div>
+
+  @if (isLoading) {
+  <p class="text-center">
+    Chargement des disponibilités...
+  </p>
+  }
+
+  @if (errorMessage) {
+  <p class="text-center text-red-600">
+    {{ errorMessage }}
+  </p>
+  }
+
+  <div class="bg-(--background-primary) text-(--primary) p-4 rounded-sm">
+    <full-calendar [options]="calendarOptions"></full-calendar>
+  </div>
+
+</div>

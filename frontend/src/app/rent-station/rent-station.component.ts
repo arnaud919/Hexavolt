@@ -1,103 +1,170 @@
 
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, OnInit } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, distinctUntilChanged, of, switchMap } from 'rxjs';
 
+import { AvailabilityCalendarComponent } from './availability-calendar/availability-calendar.component';
+import { ReservationSlotSelection } from '../models/reservation-slot-selection';
+import { ChargingStationPublicDetail } from '../models/charging-station-public-detail';
+import { ChargingStationService } from '../services/charging-station.service';
+import { CurrencyPipe } from '@angular/common';
 import { ReservationService } from '../services/reservation.service';
-import { AvailableSlot } from '../models/available-slot';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-rent-station',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [RouterLink, AvailabilityCalendarComponent, CurrencyPipe],
   templateUrl: './rent-station.component.html',
   styleUrl: './rent-station.component.css'
 })
 export class RentStationComponent implements OnInit {
 
-  readonly today = this.formatLocalDate(new Date());
-
-  readonly form;
+  @ViewChild(AvailabilityCalendarComponent)
+  calendarComponent?: AvailabilityCalendarComponent;
 
   stationId = 0;
-  availableSlots: AvailableSlot[] = [];
-
-  isLoading = false;
-  errorMessage = '';
-  pageError = '';
+  selectedSlot: ReservationSlotSelection | null = null;
+  chargingStation: ChargingStationPublicDetail | null = null;
+  stationError = '';
+  isSubmitting = false;
+  reservationSuccess = '';
+  reservationError = '';
 
   constructor(
-    private readonly fb: FormBuilder,
     private readonly route: ActivatedRoute,
-    private readonly reservationService: ReservationService,
-    private readonly destroyRef: DestroyRef
-  ) {
-    this.form = this.fb.nonNullable.group({
-      date: ['']
-    });
-  }
+    private readonly chargingStationService: ChargingStationService,
+    private readonly reservationService: ReservationService
+  ) { }
 
   ngOnInit(): void {
-    this.stationId = Number(this.route.snapshot.paramMap.get('id'));
+    const id = this.route.snapshot.paramMap.get('borneId')
+      ?? this.route.snapshot.paramMap.get('id');
+
+    this.stationId = id !== null ? Number(id) : 0;
 
     if (!Number.isInteger(this.stationId) || this.stationId <= 0) {
-      this.pageError = 'Identifiant de borne invalide.';
       return;
     }
 
-    this.form.controls.date.valueChanges
-      .pipe(
-        distinctUntilChanged(),
-        switchMap(date => {
-          this.availableSlots = [];
-          this.errorMessage = '';
-
-          if (!date) {
-            this.isLoading = false;
-            return of([]);
-          }
-
-          if (date < this.today) {
-            this.isLoading = false;
-            this.errorMessage = 'La date doit être dans le futur.';
-            return of([]);
-          }
-
-          this.isLoading = true;
-
-          return this.reservationService
-            .getAvailableSlots(this.stationId, date)
-            .pipe(
-              catchError((error: HttpErrorResponse) => {
-                this.errorMessage =
-                  typeof error.error?.message === 'string'
-                    ? error.error.message
-                    : 'Impossible de récupérer les créneaux disponibles.';
-
-                return of([]);
-              })
-            );
-        }),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(slots => {
-        this.availableSlots = slots;
-        this.isLoading = false;
+    this.chargingStationService
+      .getPublicChargingStationById(this.stationId)
+      .subscribe({
+        next: station => {
+          this.chargingStation = station;
+        },
+        error: () => {
+          this.stationError =
+            'Impossible de récupérer les informations de la borne.';
+        }
       });
   }
 
-  formatTime(time: string): string {
-    return time.slice(0, 5);
+  onSlotSelected(
+    slot: ReservationSlotSelection | null
+  ): void {
+    this.selectedSlot = slot;
+    this.reservationSuccess = '';
+    this.reservationError = '';
   }
 
-  private formatLocalDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
+  clearSelection(): void {
+    this.calendarComponent?.clearSelection();
   }
+
+  getSelectedDuration(): string {
+    if (!this.selectedSlot) {
+      return '';
+    }
+
+    const start = new Date(this.selectedSlot.startDateTime);
+    const end = new Date(this.selectedSlot.endDateTime);
+
+    const minutes =
+      (end.getTime() - start.getTime()) / 60000;
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    return `${hours} h ${String(remainingMinutes).padStart(2, '0')}`;
+  }
+
+  getSelectedDate(): string {
+    if (!this.selectedSlot) {
+      return '';
+    }
+
+    const date = new Date(this.selectedSlot.startDateTime);
+
+    return date.toLocaleDateString('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  getSelectedHours(): string {
+    if (!this.selectedSlot) {
+      return '';
+    }
+
+    const start = this.selectedSlot.startDateTime.slice(11, 16);
+    const end = this.selectedSlot.endDateTime.slice(11, 16);
+
+    return `${start} – ${end}`;
+  }
+
+  getEstimatedAmount(): number {
+    if (!this.selectedSlot || !this.chargingStation) {
+      return 0;
+    }
+
+    const start = new Date(this.selectedSlot.startDateTime);
+    const end = new Date(this.selectedSlot.endDateTime);
+
+    const durationHours =
+      (end.getTime() - start.getTime()) / 3600000;
+
+    return Math.round(
+      durationHours * this.chargingStation.hourlyRate * 100
+    ) / 100;
+  }
+
+
+  confirmReservation(): void {
+    if (
+      !this.selectedSlot ||
+      !this.chargingStation ||
+      this.isSubmitting ||
+      this.reservationSuccess
+    ) {
+      return;
+    }
+
+    this.reservationError = '';
+    this.isSubmitting = true;
+
+    const payload = {
+      chargingStationId: this.chargingStation.id,
+      startDateTime: this.selectedSlot.startDateTime,
+      endDateTime: this.selectedSlot.endDateTime
+    };
+
+    this.reservationService.createReservation(payload).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.reservationSuccess =
+          'Votre demande de réservation a bien été envoyée. '
+          + 'Elle est en attente de confirmation du propriétaire.';
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isSubmitting = false;
+        this.reservationError =
+          typeof error.error?.message === 'string'
+            ? error.error.message
+            : "Impossible d'enregistrer votre réservation.";
+      }
+    });
+  }
+
 }

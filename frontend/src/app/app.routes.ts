@@ -34,7 +34,6 @@ export const routes: Routes = [
         .then(m => m.RentStationComponent),
     canActivate: [authGuard]
   },
-
   {
     path: 'profil',
     canActivateChild: [authGuard],
@@ -69,7 +68,7 @@ export const routes: Routes = [
           import('./my-charging-station-availability/my-charging-station-availability.component')
             .then(m => m.MyChargingStationAvailabilityComponent)
       },
-            {
+      {
         path: 'bornes/:id/modification',
         loadComponent: () =>
           import('./my-charging-station-edit/my-charging-station-edit.component')
@@ -122,7 +121,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./my-reservation-detail/my-reservation-detail.component')
             .then(m => m.MyReservationDetailComponent)
-      }
+      },
+      {
+        path: 'demandes-reservation',
+        loadComponent: () =>
+          import('./owner-reservation-list/owner-reservation-list.component')
+            .then(m => m.OwnerReservationListComponent)
+      },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./my-notification-list/my-notification-list.component')
+            .then(m => m.MyNotificationListComponent)
+      },
+
     ]
   }
 ];
