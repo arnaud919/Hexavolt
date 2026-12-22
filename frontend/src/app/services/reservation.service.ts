@@ -47,14 +47,14 @@ export class ReservationService {
 
   getReservationsToProcess(): Observable<OwnerReservation[]> {
     return this.http.get<OwnerReservation[]>(
-      '/api/reservations/owner/pending',
+      `${this.apiUrl}/owner/pending`,
       { withCredentials: true }
     );
   }
 
   confirmReservation(reservationId: number): Observable<void> {
     return this.http.patch<void>(
-      `/api/reservations/${reservationId}/confirm`,
+      `${this.apiUrl}/${reservationId}/confirm`,
       {},
       { withCredentials: true }
     );
@@ -62,21 +62,28 @@ export class ReservationService {
 
   rejectReservation(reservationId: number): Observable<void> {
     return this.http.patch<void>(
-      `/api/reservations/${reservationId}/reject`,
+      `${this.apiUrl}/${reservationId}/reject`,
       {},
       { withCredentials: true }
     );
   }
 
 
-cancelReservation(reservationId: number): Observable<void> {
-  return this.http.patch<void>(
-    `/api/reservations/${reservationId}/cancel`,
-    {},
-    { withCredentials: true }
-  );
-}
+  cancelReservation(reservationId: number): Observable<void> {
+    return this.http.patch<void>(
+      `${this.apiUrl}/${reservationId}/cancel`,
+      {},
+      { withCredentials: true }
+    );
+  }
 
+
+  getProcessedReservations(): Observable<OwnerReservation[]> {
+    return this.http.get<OwnerReservation[]>(
+      `${this.apiUrl}/owner/processed`,
+      { withCredentials: true }
+    );
+  }
 
 }
 

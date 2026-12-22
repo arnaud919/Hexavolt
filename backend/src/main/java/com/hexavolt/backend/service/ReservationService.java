@@ -25,4 +25,6 @@ public interface ReservationService {
 
     void cancelReservation(Long reservationId, User connectedUser);
 
+    List<OwnerReservationResponseDTO> getProcessedReservations(User owner);
+
 }

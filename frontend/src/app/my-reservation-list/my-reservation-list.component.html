@@ -1,0 +1,79 @@
+
+@if (isLoading) {
+
+  <p class="text-center">
+    Chargement des réservations...
+  </p>
+
+} @else if (errorMessage) {
+
+  <p class="text-center text-red-600">
+    {{ errorMessage }}
+  </p>
+
+} @else if (displayedReservations.length === 0) {
+
+  <p class="text-center">
+    @if (showPast) {
+      Vous n'avez aucune réservation passée.
+    } @else {
+      Vous n'avez aucune réservation en cours.
+    }
+  </p>
+
+} @else {
+
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+    @for (
+      reservation of displayedReservations;
+      track reservation.reservationId
+    ) {
+
+      <div class="cards p-4">
+
+        <h2 class="font-bold mb-3">
+          {{ reservation.chargingStationName }}
+        </h2>
+
+        <p>
+          <strong>Début :</strong>
+          {{ reservation.startDateTime | date:'dd/MM/yyyy HH:mm' }}
+        </p>
+
+        <p>
+          <strong>Fin :</strong>
+          {{ reservation.endDateTime | date:'dd/MM/yyyy HH:mm' }}
+        </p>
+
+        <p>
+          <strong>Montant :</strong>
+          {{ reservation.amount | number:'1.2-2' }} €
+        </p>
+
+        <p>
+          <strong>Statut :</strong>
+          {{ getStatusLabel(reservation.status) }}
+        </p>
+
+        <div class="mt-4">
+
+          <a
+            [routerLink]="[
+              '/profil/reservations',
+              reservation.reservationId
+            ]"
+            class="inline-block border-blue-primary px-4 py-2"
+          >
+            Voir le détail
+          </a>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+}

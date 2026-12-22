@@ -1,23 +1,27 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MyReservation } from '../models/my-reservation';
-import { ReservationService } from '../services/reservation.service';
+
+import { Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+
+import { ProfileLayoutComponent } from '../layout/profile-layout/profile-layout.component';
+import { MyReservationListComponent } from '../my-reservation-list/my-reservation-list.component';
 
 @Component({
   selector: 'app-my-reservations',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    ProfileLayoutComponent,
+    MyReservationListComponent
+  ],
   templateUrl: './my-reservations.component.html',
+  styleUrl: './my-reservations.component.css'
 })
-export class MyReservationsComponent implements OnInit {
+export class MyReservationsComponent {
 
-  reservations: MyReservation[] = [];
+  constructor(
+    private readonly route: ActivatedRoute
+  ) {}
 
-  constructor(private reservationService: ReservationService) {}
-
-  ngOnInit(): void {
-    this.reservationService.getMyReservations()
-      .subscribe(res => this.reservations = res);
+  get showPastReservations(): boolean {
+    return this.route.snapshot.data['showPast'] === true;
   }
 }
-

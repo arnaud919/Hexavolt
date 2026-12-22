@@ -417,4 +417,15 @@ public class ReservationServiceImpl implements ReservationService {
                                 message);
         }
 
+        @Override
+        public List<OwnerReservationResponseDTO> getProcessedReservations(User owner) {
+                return chargingStationReservationRepository
+                                .findByChargingStationLocationUserIdAndReservationStatusNameNotOrderByReservationStartDateTimeDesc(
+                                                owner.getId(),
+                                                STATUS_PENDING)
+                                .stream()
+                                .map(reservationMapper::toOwnerReservationDTO)
+                                .toList();
+        }
+
 }

@@ -62,4 +62,8 @@ public interface ChargingStationReservationRepository
 
         Optional<ChargingStationReservation> findByReservationId(Long reservationId);
 
+        List<ChargingStationReservation> findByChargingStationLocationUserIdAndReservationStatusNameNotOrderByReservationStartDateTimeDesc(
+                        Long ownerId,
+                        String statusName);
+
 }

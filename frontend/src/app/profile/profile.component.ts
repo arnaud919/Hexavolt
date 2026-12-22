@@ -11,10 +11,13 @@ import { ReservationService } from '../services/reservation.service';
 import { ChargingStation } from '../models/charging-station';
 import { OwnerReservation } from '../models/owner-reservation';
 
+import { OwnerProcessedReservationListComponent } from '../owner-processed-reservation-list/owner-processed-reservation-list.component';
+import { MyReservationListComponent } from '../my-reservation-list/my-reservation-list.component';
+
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [RouterLink, CommonModule],
+  imports: [RouterLink, CommonModule, OwnerProcessedReservationListComponent, MyReservationListComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })

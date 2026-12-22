@@ -129,6 +129,12 @@ export const routes: Routes = [
             .then(m => m.OwnerReservationListComponent)
       },
       {
+        path: 'demandes-traitees',
+        loadComponent: () =>
+          import('./owner-processed-reservation-list/owner-processed-reservation-list.component')
+            .then(m => m.OwnerProcessedReservationListComponent)
+      },
+      {
         path: 'notifications',
         loadComponent: () =>
           import('./my-notification-list/my-notification-list.component')
